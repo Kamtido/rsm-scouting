@@ -14,6 +14,12 @@ function cand(c){var p=by[c[0]];if(!p)return'';var h=hue(p[2]);
   return'<a class="candrow" href="joueur/'+p[0]+'.html"><div class="ph" style="--h1:hsl('+h+',45%,32%);--h2:hsl('+(h+40)+',50%,18%)">'+ph+'</div>'+
   '<div class="cn"><b>'+esc(p[1])+'</b><span><img class="crest" src="assets/crests/'+p[2]+'.png" alt=""> '+esc(C[p[2]]?C[p[2]][1]:p[2])+(p[4]!=null?' · '+tr('f_age_n',{n:p[4]}):'')+(p[7]?' · '+p[7]+'′':'')+(p[14]?' · <em>RSM</em>':'')+'</span></div>'+
   '<div class="cf"><div class="fitbar"><i style="width:'+Math.max(4,c[1])+'%"></i></div><b>'+c[1]+'</b></div></a>'}
+function message(n,list){                                   /* 29/11 Labo idée 11 : message d'approche (3 meilleurs profils + raison du besoin + lien) */
+  var L=[tr('bp_msg_intro',{r:tr('ro_'+n.role),c:C[club]?C[club][0]:club})];
+  list.slice(0,3).forEach(function(c,i){var p=by[c[0]];L.push(tr('bp_msg_line',{i:i+1,n:p[1],club:C[p[2]]?C[p[2]][0]:p[2],age:p[4]!=null?', '+tr('f_age_n',{n:p[4]}):'',f:c[1]}))});
+  if(n.why&&n.why.length)L.push(tr('bp_msg_why',{w:n.why.slice(0,2).map(function(w){return tr(w[0],w[1])}).join(' ; ')}));
+  L.push(tr('bp_msg_end',{u:location.origin+location.pathname.replace(/[^/]*$/,'')+'joueur/'+list[0][0]+'.html'}));
+  return L.join(String.fromCharCode(10))}
 function render(){
   var out=$('#bpOut');if(!club||!B.panel[club]){out.innerHTML='<div class="note info">'+tr('bp_empty')+'</div>';return}
   var pos=new URLSearchParams(location.search).get('pos')||'';
@@ -25,7 +31,9 @@ function render(){
     return'<article class="need"><header><span class="needn">'+tr('bp_n',{n:i+1})+'</span><h3>'+tr('ro_'+n.role)+'</h3><span class="badge pos">'+tr('pos_'+n.pos+'_s')+'</span>'+
     '<div class="needbar"><span>'+tr('bp_need')+'</span><div class="fitbar red"><i style="width:'+n.need+'%"></i></div><b>'+n.need+'</b></div></header>'+
     '<ul class="why">'+n.why.map(function(w){return'<li>'+tr(w[0],w[1])+'</li>'}).join('')+'</ul>'+
-    '<div class="candh">'+tr('bp_cands')+'</div>'+(list.length?'<div class="cands">'+list.map(cand).join('')+'</div>':'<div class="muted small">'+tr('bp_none')+'</div>')+'</article>'}).join('');
+    '<div class="candh">'+tr('bp_cands')+'</div>'+(list.length?'<div class="cands">'+list.map(cand).join('')+'</div>':'<div class="muted small">'+tr('bp_none')+'</div>')+
+    (list.length?'<details class="bpmsg"><summary>'+tr('bp_msg')+'</summary><textarea readonly rows="7">'+esc(message(n,list))+'</textarea><div class="bpmsg-b"><button type="button" class="btn sm" data-copy>'+tr('bp_copy')+'</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(message(n,list))+'">'+tr('bp_wa')+'</a></div></details>':'')+'</article>'}).join('');
+  Array.prototype.forEach.call(out.querySelectorAll('[data-copy]'),function(b){b.addEventListener('click',function(){var t=b.closest('details').querySelector('textarea');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}b.textContent=tr('bp_copied')})});
 }
 document.addEventListener('DOMContentLoaded',function(){
   var sel=$('#bpClub');if(!sel)return;

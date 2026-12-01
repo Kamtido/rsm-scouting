@@ -27,10 +27,42 @@ var K={
  intl:/international|selection|sélection|nationalspieler|nacional|nazionale|сборн|代表|reprezentativ|국가대표|国脚|国家队|antarabangsa|சர்வதேச/
 };
 var PER={young:[/under|moins de|unter|menos de|meno di|до |未満|ispod|미만|以下|bawah|கீழ்/],old:[/over|plus de|uber|más de|mas de|oltre|от |以上|iznad|이상|atas|மேல்/]};
+/* POSTES PRÉCIS (15/11/2026) : « un latéral gauche » ne doit jamais renvoyer des milieux ou des attaquants. Du plus précis au plus général. */
+var FN=[
+ ['LB',/lateral(e)? gauche|arriere gauche|left[ -]?(full[ -]?)?back|left[ -]?wing[ -]?back|\blwb\b|piston gauche|linksverteidiger|lateral izquierdo|terzino sinistro|левый защитник|левый фулбек/],
+ ['RB',/lateral(e)? droit|arriere droit|right[ -]?(full[ -]?)?back|right[ -]?wing[ -]?back|\brwb\b|piston droit|rechtsverteidiger|lateral derecho|terzino destro|правый защитник|правый фулбек/],
+ ['FB',/\blateral(e|es|s)?\b|\bfull[ -]?backs?\b|wing[ -]?backs?\b|aussenverteidiger|\bpistons?\b|\bterzin[oi]\b|\blaterali\b|фулбек|крайний защитник/],
+ ['CB',/defenseurs? central|central defender|centre[ -]?backs?|center[ -]?backs?|zentraler verteidiger|innenverteidiger|defensa central|difensore centrale|\bstoppeur|\bstopper|\bstoper|\baxial|центральный защитник|\bcb\b/],
+ ['DM',/milieu defensif|defensive midfield|\bholding\b|\bsentinelle|\bsechser|mediocentro defensivo|centrocampista difensivo|\bvolante\b|\bcdm\b|numero 6\b|опорный полузащитник/],
+ ['CM',/relayeur|milieu central|central midfield|box[ -]to[ -]box|\bb2b\b|\bmezzala|mediocampista central|zentrales mittelfeld|numero 8\b|\bcm\b|центральный полузащитник/],
+ ['AM',/milieu offensif|attacking midfield|\bmeneur|playmaker|numero 10\b|trequartista|\bzehner|mediapunta|\benganche|\bcam\b|атакующий полузащитник/],
+ ['LW',/ailier gauche|left[ -]?wing(er)?\b|extremo izquierdo|esterno sinistro|linksaussen|левый вингер|левый крайний/],
+ ['RW',/ailier droit|right[ -]?wing(er)?\b|extremo derecho|esterno destro|rechtsaussen|правый вингер|правый крайний/],
+ ['W',/\bailiers?\b|\bwingers?\b|\bextremos?\b|\besterni?\b|\bfluegel|вингер|крайний нападающий/],
+ ['SS',/second attaquant|second striker|seconda punta|segundo delantero|hangende spitze|второй нападающий/],
+ ['CF',/avant[ -]?centre|centre[ -]?forward|center[ -]?forward|centravanti|delantero centro|mittelsturmer|numero 9\b|\bnine\b|\bst\b|\bcf\b|центральный нападающий/]
+];
+var FGRP={LB:'df',RB:'df',FB:'df',CB:'df',DM:'mf',CM:'mf',AM:'mf',LW:'fw',RW:'fw',W:'fw',SS:'fw',CF:'fw'};
+/* vraisemblance 0-100 du poste précis demandé pour ce joueur (index 26 « LB:72,CB:41 » ; 27 : v déclaré / n estimé) ; null = le groupe de poste ne convient pas */
+function fineMap(p){var m={};String(p[26]||'').split(',').forEach(function(x){var a=x.split(':');if(a[0])m[a[0]]=+a[1]});return m}
+function fineScore(p,fine){
+  var g=FGRP[fine],pos=p[3],m=fineMap(p),s=null;
+  if(fine==='W'||fine==='LW'||fine==='RW'){
+    if(pos==='fw'){s=fine==='LW'?m.LW:fine==='RW'?m.RW:Math.max(m.LW||0,m.RW||0)}
+    else if(pos==='mf'){s=m.WM!=null?m.WM+10:null;if(s!=null&&p[23]&&fine!=='W'){s+=(fine==='LW'&&p[23]==='left'||fine==='RW'&&p[23]==='right')?12:(p[23]==='both'?0:-12)}}
+    else return null}
+  else{
+    if(pos!==g)return null;
+    s=fine==='FB'?Math.max(m.LB||0,m.RB||0):m[fine]}
+  if(s==null)s=0;return s}
+function fineEvidence(p){var e=[];if(p[5])e.push('n°'+p[5]);if(p[23]==='left'||p[23]==='right')e.push(tr('foot_'+p[23]));if(p[22]&&(p[22]>=184||p[22]<=175))e.push(p[22]+' cm');return e.join(', ')}
 function parse(text){
   var t=norm(text),raw=String(text||'').toLowerCase(),c={},tags=[];
+  var t0=t;
+  for(var fi=0;fi<FN.length;fi++){var mm=FN[fi][1].exec(t);if(mm){c.fine=FN[fi][0];c.pos=FGRP[c.fine];t=t.replace(mm[0],' ');raw=raw.replace(mm[0],' ');break}}   /* le côté d'un « latéral gauche » n'est pas un pied : retiré avant la lecture du pied */
+  if(c.fine==='W'||c.fine==='LW'||c.fine==='RW')c.posSet=['fw','mf'];else if(c.fine)c.posSet=[c.pos];
   function has(k){return K[k].test(t)||K[k].test(raw)}
-  ['gk','df','mf','fw'].forEach(function(p){if(has(p)){c.pos=p;tags.push(['pos',p])}});
+  if(!c.fine)['gk','df','mf','fw'].forEach(function(p){if(has(p)){c.pos=p;tags.push(['pos',p])}});
   /* si « attaquant » et « gardien » ensemble : on garde le premier mentionné */
   if(has('young'))c.young=1;if(has('exp'))c.exp=1;if(has('scorer')&&c.pos!=='gk')c.scorer=1;if(has('passer')&&c.pos!=='gk')c.passer=1;if(has('fast'))c.fast=1;if(has('tall'))c.tall=1;
   if(has('reliable'))c.reliable=1;if(has('clean'))c.clean=1;if(has('video'))c.video=1;if(has('agency'))c.agency=1;
@@ -44,7 +76,9 @@ function parse(text){
   return c}
 function score(p,c,ref){
   var s=0,why=[],m=p[6]||0,mn=p[7]||0,g90=(p[8]||0)*90/Math.max(mn,1),a90=(p[9]||0)*90/Math.max(mn,1),pos=p[3],age=p[4];
-  if(c.pos&&pos!==c.pos)return null;if(c.club&&p[2]!==c.club)return null;if(c.agency&&!p[14])return null;if(c.video&&!p[13])return null;if(c.intl&&!p[24])return null;
+  if(c.posSet?c.posSet.indexOf(pos)<0:(c.pos&&pos!==c.pos))return null;
+  var fsc=null;if(c.fine){fsc=fineScore(p,c.fine);if(fsc==null||fsc<(c.seuil==null?40:c.seuil))return null;s+=3.6*fsc/100}
+  if(c.club&&p[2]!==c.club)return null;if(c.agency&&!p[14])return null;if(c.video&&!p[13])return null;if(c.intl&&!p[24])return null;
   if(c.maxAge&&(age==null||age>c.maxAge))return null;if(c.minAge&&(age==null||age<c.minAge))return null;
   if(c.foot&&p[23]&&p[23]!==c.foot&&p[23]!=='both')return null;if(c.foot&&!p[23])s-=.8;
   s+=Math.min(2,Math.log(1+mn)/3.2);if(!mn)s-=2;
@@ -59,7 +93,8 @@ function score(p,c,ref){
   if(c.clean){if(mn>=180&&!(p[10]||p[11])){s+=2.4;why.push(['wr_clean',{}])}else s-=1.2*(p[21]||0)}
   if(c.video&&p[13])why.push(['wr_video',{}]);if(c.agency&&p[14])why.push(['wr_agency',{}]);
   if(c.intl&&p[24])why.push(['wr_intl',{}]);
-  if(c.pos)why.unshift(['wr_pos',{pos:'<span data-i18n="pos_'+pos+'">'+tr('pos_'+pos)+'</span>'}]);
+  if(c.fine){var ev=fineEvidence(p),dec=(p[27]==='v');why.unshift(dec?['wr_fine_v',{fine:tr('fine_'+c.fine)}]:['wr_fine_n',{fine:tr('fine_'+c.fine),ev:ev||'–',s:Math.round(fsc)}])}
+  else if(c.pos)why.unshift(['wr_pos',{pos:'<span data-i18n="pos_'+pos+'">'+tr('pos_'+pos)+'</span>'}]);
   if(c.club)why.push(['wr_club',{club:C[p[2]]?C[p[2]][0]:p[2]}]);
   if(c.foot&&p[23])why.push(['wr_foot',{foot:'<span data-i18n="foot_'+p[23]+'">'+tr('foot_'+p[23])+'</span>'}]);
   if(p[14])s+=.3;
@@ -67,7 +102,11 @@ function score(p,c,ref){
 function search(c){
   var pool=P.filter(function(p){return(p[7]||0)>0||c.agency});
   var ref={g90:.1,a90:.05,min:1};pool.forEach(function(p){var mn=Math.max(p[7]||0,1);if(p[18]){ref.g90=Math.max(ref.g90,(p[8]||0)*90/mn);ref.a90=Math.max(ref.a90,(p[9]||0)*90/mn)}ref.min=Math.max(ref.min,p[7]||0)});
-  var out=[];pool.forEach(function(p){var r=score(p,c,ref);if(r)out.push(r)});out.sort(function(a,b){return b.s-a.s||(b.p[7]||0)-(a.p[7]||0)});return out}
+  function passe(seuil){c.seuil=seuil;var o=[];pool.forEach(function(p){var r=score(p,c,ref);if(r)o.push(r)});return o}
+  var out=passe(40),note='';
+  if(c.fine&&out.length<3){out=passe(30);note='fine_few'}                  /* peu de postes précis documentés : on élargit un peu, et on le dit */
+  if(c.fine&&!out.length){out=passe(0);note='fine_none'}                    /* aucun indice : tout le groupe de poste, classé, avec l'avertissement */
+  out.sort(function(a,b){return b.s-a.s||(b.p[7]||0)-(a.p[7]||0)});out.note=note;return out}
 function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
 function ini(n){var p=n.split(/\s+/);return((p[0]||'')[0]||'')+((p[p.length-1]||'')[0]||'')}
 function card(r,rank){
@@ -100,10 +139,10 @@ function wish(){
   later(function(){clearInterval(tk);ticker.textContent='';fx(60,'spark');stage.className='stage granted';say('wish_granted')},3300);
   if(RM){clearInterval(tk);ticker.textContent=''}
   later(function(){
-    var tags=[];Object.keys(c).forEach(function(k){var v=c[k];if(k==='pos')tags.push(tr('pos_'+v));else if(k==='young')tags.push(tr('wc_young'));else if(k==='exp')tags.push(tr('wc_exp'));else if(k==='scorer')tags.push(tr('wc_scorer'));else if(k==='passer')tags.push(tr('wc_passer'));else if(k==='fast')tags.push(tr('wc_fast'));else if(k==='tall')tags.push(tr('wc_tall'));else if(k==='reliable')tags.push(tr('wc_reliable'));else if(k==='clean')tags.push(tr('wc_clean'));else if(k==='video')tags.push(tr('wc_video'));else if(k==='agency')tags.push(tr('wc_agency'));else if(k==='foot')tags.push(tr(v==='left'?'wc_left':'wc_right'));else if(k==='intl')tags.push(tr('wc_intl'));else if(k==='club')tags.push(tr('wc_club',{c:C[v]?C[v][0]:v}));else if(k==='maxAge')tags.push('≤ '+v);else if(k==='minAge')tags.push('≥ '+v)});
+    var tags=[];Object.keys(c).forEach(function(k){var v=c[k];if(k==='pos'){if(!c.fine)tags.push(tr('pos_'+v))}else if(k==='fine')tags.push(tr('fine_'+v));else if(k==='young')tags.push(tr('wc_young'));else if(k==='exp')tags.push(tr('wc_exp'));else if(k==='scorer')tags.push(tr('wc_scorer'));else if(k==='passer')tags.push(tr('wc_passer'));else if(k==='fast')tags.push(tr('wc_fast'));else if(k==='tall')tags.push(tr('wc_tall'));else if(k==='reliable')tags.push(tr('wc_reliable'));else if(k==='clean')tags.push(tr('wc_clean'));else if(k==='video')tags.push(tr('wc_video'));else if(k==='agency')tags.push(tr('wc_agency'));else if(k==='foot')tags.push(tr(v==='left'?'wc_left':'wc_right'));else if(k==='intl')tags.push(tr('wc_intl'));else if(k==='club')tags.push(tr('wc_club',{c:C[v]?C[v][0]:v}));else if(k==='maxAge')tags.push('≤ '+v);else if(k==='minAge')tags.push('≥ '+v)});
     $('#wunder').innerHTML=tags.length?'<span class="muted small">'+tr('wish_understood')+'</span> '+tags.map(function(x){return'<span class="badge">'+x+'</span>'}).join(' '):'';
     if(!r.length){res.innerHTML='<div class="note">'+tr('wish_none')+'</div>';busy=false;return}
-    res.innerHTML='<p class="wcount">'+tr('wish_count',{n:r.length})+'</p><div class="wgrid">'+r.slice(0,3).map(function(x,i){return card(x,i)}).join('')+'</div>'+
+    res.innerHTML=(r.note?'<div class="note">'+tr('wish_'+r.note)+'</div>':'')+'<p class="wcount">'+tr('wish_count',{n:r.length})+'</p><div class="wgrid">'+r.slice(0,3).map(function(x,i){return card(x,i)}).join('')+'</div>'+
       (r.length>3?'<h3 style="margin:22px 0 8px">'+tr('wish_more')+'</h3><div class="grid g3">'+r.slice(3,12).map(function(x){return'<a class="pcard" href="joueur/'+x.p[0]+'.html"><div class="info"><div class="nm">'+x.p[1]+'</div><div class="sub">'+(C[x.p[2]]?C[x.p[2]][1]:'')+(x.p[3]?' · '+tr('pos_'+x.p[3]+'_s'):'')+'</div></div></a>'}).join('')+'</div>':'');
     res.className='wres in';busy=false;if(window.__rerender)window.__rerender()
   },RM?0:4300)

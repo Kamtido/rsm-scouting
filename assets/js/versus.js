@@ -23,8 +23,16 @@ function fmt(v,m){return v==null?'—':(m.fmt?v.toFixed(m.fmt):Math.round(v))+(m
 function countUp(el,to,m,ms){if(RM||!ms){el.textContent=fmt(to,m);return}var t0=performance.now();(function f(t){var u=Math.min(1,(t-t0)/ms);el.textContent=fmt(to*u,m);if(u<1)requestAnimationFrame(f)})(t0)}
 var timers=[];function later(fn,ms){var t=setTimeout(fn,RM?0:ms);timers.push(t);return t}
 function clear(){timers.forEach(clearTimeout);timers=[]}
+function pct(p,m){var v=val(p,m);if(v==null)return null;var L=window.PLAYERS.filter(function(q){return q[3]===p[3]&&val(q,m)!=null&&(q[7]||0)>=90}).map(function(q){return val(q,m)});   /* 29/11 Labo 19 */
+  if(L.length<5)return null;var n=L.filter(function(x){return m.low?x>v:x<v}).length,e=L.filter(function(x){return x===v}).length;return Math.round(100*(n+e/2)/L.length)}
+function radarVS(a,b){var K=METRICS.filter(function(m){return pct(a,m)!=null&&pct(b,m)!=null});var el=document.getElementById('vsRadar');if(!el){el=document.createElement('div');el.id='vsRadar';el.className='vs-radar';$('#arena').appendChild(el)}
+  if(K.length<3){el.innerHTML='';return}var n=K.length,R=95,cx=130,cy=125;function pt(v,i){var t=-Math.PI/2+2*Math.PI*i/n,r=R*v/100;return[(cx+r*Math.cos(t)).toFixed(1),(cy+r*Math.sin(t)).toFixed(1)]}
+  var g='';[25,50,75,100].forEach(function(l){g+='<polygon points="'+K.map(function(_,i){return pt(l,i).join(',')}).join(' ')+'" fill="none" stroke="currentColor" stroke-opacity=".18"/>'});
+  K.forEach(function(m,i){var p=pt(122,i);g+='<text x="'+p[0]+'" y="'+p[1]+'" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".8">'+tr(m.k).replace(/<[^>]+>/g,'').replace(/\s*\(.*\)$/,'')+'</text>'});
+  function poly(p,c){return'<polygon points="'+K.map(function(m,i){return pt(pct(p,m),i).join(',')}).join(' ')+'" fill="'+c+'" fill-opacity=".22" stroke="'+c+'" stroke-width="2.5"/>'}
+  el.innerHTML='<h3>'+tr('vs_radar')+'</h3><svg viewBox="-30 -10 320 270" role="img" aria-label="radar">'+g+poly(a,'#C8102E')+poly(b,'#2b6c96')+'</svg><p class="small muted">'+tr('vs_radar_n')+'</p>'}
 function fight(a,b){
-  clear();var arena=$('#arena'),intro=$('#intro'),rows=$('#rows'),banner=$('#banner'),score=$('#score');
+  clear();radarVS(a,b);var arena=$('#arena'),intro=$('#intro'),rows=$('#rows'),banner=$('#banner'),score=$('#score');
   arena.hidden=false;banner.className='vs-banner';banner.innerHTML='';rows.innerHTML='';
   $('#vsheads').innerHTML=fighter(a,'l')+'<div class="vs-vs"><span>VS</span></div>'+fighter(b,'r');
   var ra=0,rb=0;score.innerHTML='<b id="sa">0</b><span>'+tr('vs_rounds_won')+'</span><b id="sb">0</b>';

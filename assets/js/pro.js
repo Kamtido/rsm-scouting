@@ -16,8 +16,16 @@ function applyLang(){
   var loc={fr:'fr-FR',en:'en-GB',de:'de-DE',es:'es-ES',it:'it-IT',ru:'ru-RU',ja:'ja-JP',hr:'hr-HR',ko:'ko-KR',zh:'zh-SG',ms:'ms-SG',ta:'ta-SG',el:'el-GR',tr:'tr-TR'}[lang];
   $$('time[data-d]').forEach(function(el){var d=new Date(el.dataset.d+'T12:00:00');if(!isNaN(d))el.textContent=d.toLocaleDateString(loc,{day:'numeric',month:el.dataset.f==='s'?'short':'long',year:el.dataset.f==='s'?undefined:'numeric'})});
   var sel=$('#lang');if(sel)sel.value=lang;
+  $$('textarea[data-msg]').forEach(msgFill);   /* 29/11 Labo idées 128/136 : message d'approche de la fiche, dans la langue choisie */
   if(window.__rerender)window.__rerender();
 }
+function msgFill(ta){var S=[];try{S=JSON.parse(ta.dataset.msg)}catch(e){}
+  var txt=S.map(function(x){var v=JSON.parse(JSON.stringify(x.v||{}));for(var n in(x.t||{}))v[n]=tr(x.t[n]);if('age' in x)v.age=x.age!=null?', '+tr('f_age_n',{n:x.age}):'';
+    if(x.l)v.w=x.l.map(function(w){return tr(w[0],w[1])}).join(' ; ');if(x.k==='bs_msg_end')v.u=location.href.split('#')[0];return tr(x.k,v).replace(/<[^>]+>/g,'')}).join(String.fromCharCode(10));
+  ta.value=txt;var d=ta.closest('details'),wa=d&&d.querySelector('[data-wa]');if(wa)wa.href='https://wa.me/?text='+encodeURIComponent(txt)}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pick]');if(!b)return;var d=b.closest('details'),ta=d.querySelector('textarea');var M=[];try{M=JSON.parse(ta.dataset.msgs)}catch(x){}
+  var i=+b.dataset.pick;if(!M[i])return;ta.dataset.msg=JSON.stringify(M[i]);msgFill(ta);Array.prototype.forEach.call(d.querySelectorAll('[data-pick]'),function(x){x.classList.toggle('on',x===b)});var c=d.querySelector('[data-copy2]');if(c)c.textContent=tr('bp_copy')});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-copy2]');if(!b)return;var t=b.closest('details').querySelector('textarea');t.select();try{navigator.clipboard.writeText(t.value)}catch(x){document.execCommand('copy')}b.textContent=tr('bp_copied')});
 document.addEventListener('DOMContentLoaded',function(){
   var sel=$('#lang');if(sel)sel.addEventListener('change',function(){lang=sel.value;store('rsm_lang',lang);applyLang()});
   var b=$('#burger');if(b)b.addEventListener('click',function(){$('#menu').classList.toggle('open')});
