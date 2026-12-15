@@ -1,0 +1,54 @@
+/* RSM Scouting 4 pays (10/12/2026) : drapeaux, couleurs de chaque pays, cartes et tableaux */
+.flag{display:inline-block;border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.35);flex:none}
+.phero{padding:34px 0 40px}
+.phero .pstripes{position:absolute;inset:0;opacity:.18;background:repeating-linear-gradient(115deg,var(--pc1) 0 34px,transparent 34px 68px,var(--pc2) 68px 102px,transparent 102px 136px,var(--pc3) 136px 170px,transparent 170px 204px)}
+.phead{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.phead h1{margin:6px 0 12px}
+.pnav{display:flex;gap:14px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.pnav>a{color:#fff;font-weight:800;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;border:1px solid rgba(255,255,255,.35);border-radius:30px;padding:6px 14px}
+.pmini-l{display:flex;gap:8px}.pmini .flag{border-radius:3px;transition:transform .2s}.pmini:hover .flag{transform:scale(1.15)}
+.psx{display:flex;gap:8px}
+.ptab-sx{color:#fff;text-decoration:none;font-weight:800;padding:9px 20px;border-radius:30px;border:1px solid rgba(255,255,255,.4);font-size:13px}
+.ptab-sx.on{background:var(--pc1);border-color:var(--pc1);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+html[data-rm-club=civ] .ptab-sx.on{color:#fff}
+.pkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:-26px 0 10px;position:relative}
+.pkpis.sm{margin:14px 0 0;grid-template-columns:repeat(3,minmax(90px,140px))}
+.pkpi{background:rgba(255,255,255,.07);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-top:3px solid var(--pc1);border-radius:14px;padding:14px 16px}
+.pkpi b{display:block;font-size:28px;line-height:1.1}.pkpi span{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;opacity:.75}
+.cbadge{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(140deg,var(--h1),var(--h2));color:#fff;font-weight:800;font-size:11px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
+.cbadge.lg{width:64px;height:64px;font-size:22px}
+.tblw{overflow-x:auto;padding:6px 10px}
+.ptab td,.ptab th{padding:8px 7px;text-align:center;white-space:nowrap}
+.ptab td.cl,.ptab td.pn,.ptab th:nth-child(2){text-align:left}
+.ptab td.cl a,.ptab td a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700}
+.ptab .rk{opacity:.6;width:28px}.ptab .pts{font-weight:900;color:var(--pc3)}
+.ptab tbody tr:nth-child(-n+3) .rk{color:var(--pc3);opacity:1;font-weight:900}
+.ptab tr.me{background:rgba(255,255,255,.1);outline:2px solid var(--pc1)}
+.frm i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 2px}.f-w{background:#1fb35b}.f-d{background:#9aa0a6}.f-l{background:#e0383e}
+.pq{width:100%;max-width:420px;margin:8px 0 10px;padding:10px 14px;border-radius:30px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit;font-size:14px}
+.mts{gap:10px}.mt{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-left:4px solid var(--pc1);border-radius:12px;padding:10px 12px}
+.mt-d{font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.mt-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.mt-eq{display:flex;align-items:center;gap:7px;text-decoration:none;min-width:0}.mt-eq b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-eq.ext{flex-direction:row-reverse;text-align:right}
+.mt-sc{font-weight:900;font-size:18px;padding:3px 10px;border-radius:8px;background:rgba(0,0,0,.35);white-space:nowrap}.mt-sc.vs{font-size:12px;opacity:.7}
+.mt-buts{font-size:11px;opacity:.75;margin-top:6px}
+.pclub{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-decoration:none;transition:transform .2s}.pclub:hover{transform:translateY(-4px)}
+.pclub span{font-size:12px;opacity:.7}
+.pyoung{display:flex;gap:12px;align-items:center}.pyoung div{display:flex;flex-direction:column}.pyoung span{font-size:12px;opacity:.75}.pyoung .ag{color:var(--pc3);opacity:1;font-weight:800}
+.pmois summary{cursor:pointer;font-weight:800;text-transform:capitalize}.pmois{margin-bottom:10px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.pcard{position:relative;overflow:hidden;border-top:5px solid var(--c1);display:flex!important;flex-direction:column;align-items:stretch!important}
+.pcard::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,var(--c2),transparent 70%);opacity:.25}
+.pc-top{display:flex;gap:14px;align-items:center;margin-bottom:12px}.pc-top h3{font-size:22px;margin:0}
+.pc-l{display:grid;gap:8px}.pc-sx{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;text-decoration:none;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);transition:background .2s}
+.pc-sx:hover{background:rgba(255,255,255,.08)}.pc-sx b{color:var(--c1)}.pc-sx span{font-size:12px;opacity:.75}
+.pcta{text-align:center;padding:30px}
+html[data-rm-club=bfa]{--pc1:#EF2B2D;--pc2:#009E49;--pc3:#FCD116}
+html[data-rm-club=gui]{--pc1:#CE1126;--pc2:#FCD116;--pc3:#2fd08c}
+html[data-rm-club=civ]{--pc1:#F77F00;--pc2:#FFFFFF;--pc3:#2fd08c}
+html[data-rm-club=mli]{--pc1:#14B53A;--pc2:#FCD116;--pc3:#FCD116}
+:root{--pc1:#C8102E;--pc2:#FCD116;--pc3:#FCD116}
+@media(max-width:700px){.hm{display:none}.phead .flag{width:72px;height:48px}.pkpis{margin-top:12px}}
+.ptop{margin:8px 0 0;padding-left:18px}.ptop li{margin:6px 0}.ptop li b{margin:0 8px}.ptop li span{opacity:.7;font-size:12px}
+.ptop li{display:list-item}
