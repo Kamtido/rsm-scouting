@@ -132,3 +132,6 @@ dialog.pz{max-width:520px}
 @media (max-width:760px){.vs-pick{grid-template-columns:1fr}.vs-ph{width:96px;height:96px;font-size:30px}.vs-row{grid-template-columns:54px 1fr 54px}.stage{height:300px}}
 
 .genie-page .pcard{color:#14171C}.genie-page .pcard .sub{color:#555}
+/* 17/12 : arabe (droite à gauche) — la fenêtre « Personnaliser » ne doit pas élargir la page sur téléphone */
+dialog.pz{max-width:calc(100vw - 24px);box-sizing:border-box}
+html[dir=rtl] .skip:not(:focus){left:auto;right:-999px}

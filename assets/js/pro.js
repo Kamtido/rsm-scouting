@@ -1,7 +1,7 @@
 /* RSM Scouting pro — langues, explorateur, suivi, comparaison. Aucune dépendance. */
 (function(){
 'use strict';
-var LANGS=['fr','en','de','es','it','ru','ja','hr','ko','zh','ms','ta','el','tr','sk','sv','da','nl','no','sr','bg'];
+var LANGS=['fr','en','de','es','it','ru','ja','hr','ko','zh','ms','ta','el','tr','sk','sv','da','nl','no','sr','bg','pt','ar'];
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var lang=store('rsm_lang');if(LANGS.indexOf(lang)<0){lang=(navigator.language||'fr').slice(0,2);if(lang==='nb'||lang==='nn')lang='no';if(LANGS.indexOf(lang)<0)lang='fr'}
@@ -9,11 +9,11 @@ function L(){return LANGS.indexOf(lang)}
 function tr(k,v){var e=(window.I18N||{})[k];var s=e?(e[L()]||e[1]||e[0]):k;if(v)s=s.replace(/\{(\w+)\}/g,function(_,n){return v[n]!==undefined?v[n]:''});return s}
 window.tr=tr;
 function applyLang(){
-  document.documentElement.lang=lang;
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
   for(var pass=0;pass<2;pass++)$$('[data-i18n]').forEach(function(el){var v=null;if(el.dataset.v){try{v=JSON.parse(el.dataset.v)}catch(e){}}el.innerHTML=tr(el.dataset.i18n,v)});
   $$('[data-i18n-ph]').forEach(function(el){el.placeholder=tr(el.dataset.i18nPh)});
   $$('[data-i18n-t]').forEach(function(el){el.title=tr(el.dataset.i18nT)});
-  var loc={fr:'fr-FR',en:'en-GB',de:'de-DE',es:'es-ES',it:'it-IT',ru:'ru-RU',ja:'ja-JP',hr:'hr-HR',ko:'ko-KR',zh:'zh-SG',ms:'ms-SG',ta:'ta-SG',el:'el-GR',tr:'tr-TR'}[lang];
+  var loc={fr:'fr-FR',en:'en-GB',de:'de-DE',es:'es-ES',it:'it-IT',ru:'ru-RU',ja:'ja-JP',hr:'hr-HR',ko:'ko-KR',zh:'zh-SG',ms:'ms-SG',ta:'ta-SG',el:'el-GR',tr:'tr-TR',sk:'sk-SK',sv:'sv-SE',da:'da-DK',nl:'nl-NL',no:'nb-NO',sr:'sr-Latn-RS',bg:'bg-BG',pt:'pt-PT',ar:'ar'}[lang];
   $$('time[data-d]').forEach(function(el){var d=new Date(el.dataset.d+'T12:00:00');if(!isNaN(d))el.textContent=d.toLocaleDateString(loc,{day:'numeric',month:el.dataset.f==='s'?'short':'long',year:el.dataset.f==='s'?undefined:'numeric'})});
   var sel=$('#lang');if(sel)sel.value=lang;
   $$('textarea[data-msg]').forEach(msgFill);   /* 29/11 Labo idées 128/136 : message d'approche de la fiche, dans la langue choisie */
