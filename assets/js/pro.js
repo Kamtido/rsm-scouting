@@ -1,10 +1,10 @@
 /* RSM Scouting pro — langues, explorateur, suivi, comparaison. Aucune dépendance. */
 (function(){
 'use strict';
-var LANGS=['fr','en','de','es','it','ru','ja','hr','ko','zh','ms','ta','el','tr'];
+var LANGS=['fr','en','de','es','it','ru','ja','hr','ko','zh','ms','ta','el','tr','sk','sv','da','nl','no','sr','bg'];
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-var lang=store('rsm_lang');if(LANGS.indexOf(lang)<0){lang=(navigator.language||'fr').slice(0,2);if(LANGS.indexOf(lang)<0)lang='fr'}
+var lang=store('rsm_lang');if(LANGS.indexOf(lang)<0){lang=(navigator.language||'fr').slice(0,2);if(lang==='nb'||lang==='nn')lang='no';if(LANGS.indexOf(lang)<0)lang='fr'}
 function L(){return LANGS.indexOf(lang)}
 function tr(k,v){var e=(window.I18N||{})[k];var s=e?(e[L()]||e[1]||e[0]):k;if(v)s=s.replace(/\{(\w+)\}/g,function(_,n){return v[n]!==undefined?v[n]:''});return s}
 window.tr=tr;
