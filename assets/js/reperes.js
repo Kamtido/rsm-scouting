@@ -62,6 +62,8 @@
   function f(s, o){ return s.replace(/\{(\w+)\}/g, function(_, k){ return o[k] !== undefined ? o[k] : ''; }); }
   function sg(x){ return (x > 0 ? '+' : x < 0 ? '−' : '±') + nb(Math.abs(x)); }
   function nb(x){ var l = lang(); return (Math.round(x * 100) / 100).toLocaleString(l === 'en' ? 'en' : l); }
+  function rang(p){ if (!p.rg) return ''; var n = p.rg, L = {fr: n + (n === 1 ? 'er' : 'e') + ' du classement', de: n + '. der Tabelle', es: n + '.º en la tabla', it: n + 'º in classifica', ru: n + '-е место', pt: n + '.º na tabela', pl: n + '. w tabeli', ar: 'المركز ' + n};
+    var e = {1: 'st', 2: 'nd', 3: 'rd'}[n] || 'th'; return ' <span class="rp-rg' + (n <= 4 ? ' rp-top' : '') + '">' + (n <= 4 ? '🔥 ' : '') + esc(L[lang()] || (n + e + ' in the table')) + '</span>'; }   // 22/12 Labo 231
   var D = null, onglet = 0;
   function futurs(){ var auj = new Date().toISOString().slice(0, 10); return (D.prochains || []).filter(function(p){ return p.date >= auj; }).slice(0, 3); }
   function ics(p, nom){
@@ -110,7 +112,7 @@
     var nom = (document.querySelector('h1') || {}).textContent || cle;
     return '<ul class="rp-m">' + P.map(function(p){
       var dt = new Date(p.date + 'T12:00:00'); var jour = dt.toLocaleDateString(lang() === 'en' ? 'en-GB' : lang(), {weekday: 'short', day: 'numeric', month: 'short'});
-      return '<li><span class="rp-d">' + esc(jour) + '</span><span class="rp-a">' + esc(p.adv) + ' <em>' + esc(p.dom ? t.dom : t.ext) + '</em></span><a class="rp-ics" download="match-' + p.date + '.ics" href="' + ics(p, nom.trim()) + '">' + esc(t.ics) + '</a></li>';
+      return '<li><span class="rp-d">' + esc(jour) + '</span><span class="rp-a">' + esc(p.adv) + ' <em>' + esc(p.dom ? t.dom : t.ext) + '</em>' + rang(p) + '</span><a class="rp-ics" download="match-' + p.date + '.ics" href="' + ics(p, nom.trim()) + '">' + esc(t.ics) + '</a></li>';
     }).join('') + '</ul>' + abo(t);
   }
   function draw(){
@@ -132,7 +134,7 @@
       + '.rp-k{background:var(--card,rgba(127,127,127,.06));border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.rp-k b{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:#8a0c20}.rp-k span{font-size:12px;color:#777}'
       + '.rp-v{font:800 26px system-ui,sans-serif;color:inherit}.rp-v small{display:block;font:500 12px system-ui,sans-serif;color:#777}.rp-s{font-size:12.5px;color:#555}.rp-on{border-inline-start:4px solid #1b8a3a}.rp-off{border-inline-start:4px solid #bbb}'
       + '.rp-m{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.rp-m li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--card,rgba(127,127,127,.06));border-radius:10px;padding:8px 12px}'
-      + '.rp-d{font-weight:700;min-width:7.5em;text-transform:capitalize}.rp-a{flex:1 1 10em}.rp-a em{font-style:normal;color:#777;font-size:12px}.rp-ics{font:600 12px system-ui,sans-serif;color:#C8102E;text-decoration:none;border:1px solid #C8102E;border-radius:999px;padding:3px 10px}'
+      + '.rp-d{font-weight:700;min-width:7.5em;text-transform:capitalize}.rp-a{flex:1 1 10em}.rp-a em{font-style:normal;color:#777;font-size:12px}.rp-rg{display:inline-block;font:600 12px system-ui,sans-serif;border:1px solid #bbb;border-radius:999px;padding:1px 8px}.rp-top{background:#FCD116;border-color:#FCD116;color:#14171C}.rp-ics{font:600 12px system-ui,sans-serif;color:#C8102E;text-decoration:none;border:1px solid #C8102E;border-radius:999px;padding:3px 10px}'
       + '.rp-abo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;font-size:13.5px}.rp-src{margin:8px 2px 0;font-size:11.5px;color:#888}'
       + '.rp-duo{display:inline-block;margin-top:10px;font:700 13px system-ui,sans-serif;color:#fff;background:#8a0c20;border-radius:999px;padding:7px 14px;text-decoration:none}'
       + '.rp-vis{margin-inline-start:auto;font:700 13px system-ui,sans-serif;color:#14171C;background:#FCD116;border-radius:999px;padding:7px 14px;text-decoration:none;box-shadow:0 2px 8px rgba(252,209,22,.45)}.rp-vis:hover{background:#ffe04d}@media(max-width:520px){.rp-v{font-size:22px}}'
