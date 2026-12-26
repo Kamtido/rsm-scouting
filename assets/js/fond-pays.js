@@ -43,6 +43,7 @@
   var st = document.createElement('style'); st.id = 'rm-nuit-css';
   st.textContent = 'html.rm-nuit{background:linear-gradient(212deg,#000 0%,var(--rm-tint,#000c1b) 20%,#000 100%) fixed !important;color-scheme:dark}' +
     'html.rm-nuit body{background:transparent !important}' +
+    'html.rm-conv *,html.rm-conv *::before,html.rm-conv *::after{transition:none !important}' +
     /* 08/12 : boutons de journée (J1…J12) jamais repeints en ligne (l'état « on » restait figé sur le dernier match) : sombres, le choisi en blanc */
     'html.rm-nuit .rm-pill{background:rgba(4,24,13,.8) !important;color:#dff3e4 !important;border-color:rgba(130,170,255,.25) !important}' +
     'html.rm-nuit .rm-pill:hover{border-color:#fcd116 !important}' +
@@ -79,13 +80,16 @@
     for (var e = el; e && e.nodeType === 1; e = e.parentElement) { var a = rgba(getComputedStyle(e).backgroundColor); if (a[3] > .5) return lum(a); }
     return 0;   // fond de page nuit
   }
+  var NC = 0;
   function convertir(root) {
     var L = root.nodeType === 1 ? [root].concat([].slice.call(root.querySelectorAll('*'))) : [];
     var i = 0;
+    /* 25/12 : transitions coupées pendant la conversion, sinon la couleur lue est intermédiaire (texte noir laissé sur fond noir) */
+    NC++; document.documentElement.classList.add('rm-conv');
     (function tranche() {
       var fin = Math.min(i + 500, L.length);
-      for (; i < fin; i++) { var e = L[i]; if (!e.isConnected || e.id === 'rm-fond' || e.id === 'rm-nuit-btn' || e.classList && (e.classList.contains('rm-lum') || e.classList.contains('rm-pill'))) continue; passeBg(e); }
-      if (i < L.length) setTimeout(tranche, 0); else { var j = 0; (function t2() { var f2 = Math.min(j + 500, L.length); for (; j < f2; j++) { var e2 = L[j]; if (e2.isConnected && !(e2.classList && e2.classList.contains('rm-pill'))) passeTexte(e2); } if (j < L.length) setTimeout(t2, 0); })(); }
+      for (; i < fin; i++) { var e = L[i]; if (!e.isConnected || e.id === 'rm-fond' || e.id === 'rm-nuit-btn' || e.classList && (e.classList.contains('rm-lum') || e.classList.contains('rm-pill') || e.classList.contains('teamtab-btn'))) continue; passeBg(e); }
+      if (i < L.length) setTimeout(tranche, 0); else { var j = 0; (function t2() { var f2 = Math.min(j + 500, L.length); for (; j < f2; j++) { var e2 = L[j]; if (e2.isConnected && !(e2.classList && (e2.classList.contains('rm-pill') || e2.classList.contains('teamtab-btn')))) passeTexte(e2); } if (j < L.length) setTimeout(t2, 0); else setTimeout(function () { if (--NC <= 0) { NC = 0; document.documentElement.classList.remove('rm-conv'); } }, 60); })(); }
     })();
   }
   function passeBg(e) {
